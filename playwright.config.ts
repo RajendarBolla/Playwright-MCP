@@ -17,7 +17,8 @@ export default defineConfig({
   reporter: [
     ["list"],
     ["html", { open: "never", outputFolder: "reports/html" }],
-    ["json", { outputFile: "reports/results.json" }]
+    ["json", { outputFile: "reports/results.json" }],
+    ["allure-playwright", { resultsDir: "allure-results" }]
   ],
   outputDir: "reports/test-results",
   use: {

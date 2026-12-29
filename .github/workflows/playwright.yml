@@ -27,16 +27,31 @@ jobs:
           BASE_URL: https://www.saucedemo.com
           SAUCE_USERNAME: visual_user
           SAUCE_PASSWORD: secret_sauce
+      - name: Generate Allure report
+        if: always()
+        run: npx allure generate allure-results --clean --output allure-report
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: playwright-report
           path: reports/
           retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: allure-results
+          path: allure-results/
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: allure-report
+          path: allure-report/
+          retention-days: 14
       - uses: actions/upload-pages-artifact@v3
         if: success()
         with:
-          path: reports/html
+          path: allure-report
 
   deploy-report:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -50,6 +65,6 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/configure-pages@v5
-      - name: Deploy Playwright report to GitHub Pages
+      - name: Deploy Allure report to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
