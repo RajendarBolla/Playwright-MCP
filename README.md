@@ -1,4 +1,4 @@
-# Playwright MCP Senior SDET Architecture
+# Playwright MCP Architecture
 
 This project combines:
 
