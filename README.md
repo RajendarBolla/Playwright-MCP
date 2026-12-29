@@ -1,4 +1,4 @@
-# Playwright MCP Senior SDET Architecture
+# Playwright MCP Architecture
 
 This project combines:
 
@@ -21,6 +21,19 @@ Copy-Item .env.example .env
 npm run typecheck
 npm test
 ```
+
+## Allure report
+
+Playwright writes Allure result files through `allure-playwright`. Generate a static Allure report locally with:
+
+```powershell
+npx allure generate allure-results --clean --output allure-report
+npx allure open allure-report
+```
+
+The generated `allure-results/` and `allure-report/` directories are ignored by Git.
+
+The Allure report includes test status, suite/test details, retries, browser project information, failures, screenshots, videos, and traces where Playwright retains them.
 
 ## MCP
 
@@ -46,3 +59,42 @@ The `.vscode/mcp.json` configuration starts `@playwright/mcp@latest` through `np
 - `npm run test:debug` - debug mode
 - `npm run typecheck` - strict TypeScript validation
 - `npm run report` - open HTML report
+
+## CI/CD and GitHub Pages
+
+The GitHub Actions workflow at `.github/workflows/playwright.yml` runs on every push and pull request.
+
+CI steps:
+
+- checkout the repository
+- set up Node.js 22 with npm caching
+- install dependencies with `npm ci`
+- install Playwright browsers and Linux dependencies
+- run strict TypeScript validation
+- run the complete Playwright suite across Chromium, Firefox, and WebKit
+- generate a static Allure report from `allure-results`
+- upload Playwright HTML/JSON reports, Allure results, and Allure report artifacts
+
+CD behavior:
+
+- a successful push to `main` runs the `deploy-report` job
+- the generated `allure-report/` directory is uploaded as a GitHub Pages artifact
+- GitHub Pages deploys the Allure report
+- pull requests and non-`main` pushes run CI but do not deploy
+
+Published Allure report:
+
+https://rajendarbolla.github.io/Playwright-MCP/
+
+GitHub Pages must use **GitHub Actions** as the build source. The `github-pages` environment deployment branch policy must allow `main`.
+
+## Workflow artifacts
+
+Each workflow run uploads:
+
+- `playwright-report` - Playwright HTML/JSON reports and test-result files
+- `allure-results` - raw Allure result files
+- `allure-report` - generated static Allure report
+- `github-pages` - Pages deployment artifact, created on successful `main` pushes
+
+Artifacts are retained for 14 days.
