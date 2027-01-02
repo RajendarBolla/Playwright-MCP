@@ -14,4 +14,16 @@ export class CartPage {
   async checkout(): Promise<void> {
     await this.checkoutButton.click();
   }
+
+  item(name: string): Locator {
+    return this.page.locator("[data-test='inventory-item']").filter({ hasText: name });
+  }
+
+  itemQuantity(name: string): Locator {
+    return this.item(name).locator("[data-test='item-quantity']");
+  }
+
+  itemPrice(name: string): Locator {
+    return this.item(name).locator("[data-test='inventory-item-price']");
+  }
 }
